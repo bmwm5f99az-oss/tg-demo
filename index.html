@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>TG Demo — симулятор</title>
+<style>
+:root{--bg:#0e1621;--panel:#17212b;--panel2:#202b36;--line:#263746;--text:#f5f7fa;--muted:#8b9baa;--blue:#2aabee;--green:#2ea66b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;height:100dvh;overflow:hidden}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;color:inherit;background:none}
+.app{height:100dvh;display:flex;max-width:1200px;margin:auto;background:var(--panel)}
+.sidebar{width:340px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.top{height:58px;display:flex;align-items:center;padding:0 14px;gap:12px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px;letter-spacing:.2px}.demo{font-size:10px;color:#ffd36a;border:1px solid #806b38;border-radius:5px;padding:2px 5px}
+.search{margin:10px 12px;padding:10px 12px;background:var(--panel2);border-radius:12px;color:var(--muted);display:flex;gap:8px}
+.search input{background:none;border:0;outline:0;color:var(--text);width:100%}
+.tabs{display:flex;gap:4px;padding:0 10px 8px;overflow:auto}.tabs button{white-space:nowrap;padding:7px 10px;border-radius:18px;color:var(--muted);font-size:13px}.tabs button.active{background:#263f52;color:#7cc9f2}
+.chatlist{overflow:auto;flex:1}.chatrow{display:flex;gap:11px;padding:11px 13px;align-items:center;cursor:pointer}.chatrow:hover,.chatrow.selected{background:#22303d}.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:700;flex:none;background:linear-gradient(135deg,#3687b9,#6659a8)}.avatar.small{width:38px;height:38px;font-size:16px}.chatmeta{min-width:0;flex:1}.nameLine{display:flex;justify-content:space-between;gap:6px}.name{font-weight:650}.time,.preview{font-size:12px;color:var(--muted)}.preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}.unread{background:var(--green);font-size:11px;border-radius:12px;padding:2px 6px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:#0e1621}.empty{margin:auto;text-align:center;color:var(--muted);padding:20px}.empty b{display:block;color:var(--text);font-size:20px;margin-bottom:8px}
+.chathead{height:62px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:11px}.headinfo{flex:1}.headinfo small{display:block;color:var(--muted);margin-top:3px}.messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:9px;background:radial-gradient(ellipse at center,#172735 0%,#0e1621 75%)}
+.bubble{max-width:min(75%,520px);padding:9px 12px;border-radius:13px;background:#182533;align-self:flex-start;line-height:1.35;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#24577a}.bubble time{display:block;text-align:right;color:#b4c7d4;font-size:10px;margin-top:4px}
+.composer{display:flex;gap:9px;padding:12px;background:var(--panel);align-items:center}.composer input{flex:1;min-width:0;background:var(--panel2);border:0;border-radius:22px;padding:12px 16px;color:var(--text);outline:0}.round{width:40px;height:40px;border-radius:50%;background:var(--blue);font-size:18px}.iconbtn{font-size:20px;color:var(--muted);padding:6px}
+.panel{position:fixed;inset:0;background:#0009;display:none;justify-content:flex-end;z-index:5}.panel.open{display:flex}.sheet{background:var(--panel);width:min(390px,100%);height:100%;padding:20px;overflow:auto}.sheet h2{margin:8px 0 20px}.close{float:right;font-size:24px;color:var(--muted)}.field{margin:14px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);outline:0}.primary{background:var(--blue);color:white;padding:11px 16px;border-radius:10px;font-weight:650}.secondary{background:var(--panel2);padding:10px 14px;border-radius:10px}.stars{background:linear-gradient(135deg,#473d22,#252b35);border:1px solid #78632c;padding:13px;border-radius:13px;margin:12px 0}.stars strong{font-size:24px;color:#ffd45d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--panel2);padding:15px;border-radius:12px;text-align:left}.tile span{display:block;font-size:23px;margin-bottom:8px}.muted{color:var(--muted);font-size:13px}.mobileBack{display:none}
+@media(max-width:650px){.sidebar{width:100%;border:0}.main{display:none}.app.chat-open .sidebar{display:none}.app.chat-open .main{display:flex;width:100%}.mobileBack{display:block}.top{height:56px}.chathead{height:58px}.messages{padding:12px}.bubble{max-width:85%}}
+</style></head>
+<body>
+<div class="app" id="app">
+<aside class="sidebar">
+ <div class="top"><div class="brand">TG Demo</div><span class="demo">СИМУЛЯТОР</span><div style="flex:1"></div><button class="iconbtn" onclick="openPanel('profile')">👤</button><button class="iconbtn" onclick="openPanel('settings')">⚙️</button></div>
+ <div class="search">🔍 <input id="search" placeholder="Пошук" oninput="renderChats()"></div>
+ <div class="tabs"><button class="active" onclick="setTab('Усі',this)">Усі</button><button onclick="setTab('Особисті',this)">Особисті</button><button onclick="setTab('Групи',this)">Групи</button><button onclick="setTab('Канали',this)">Канали</button></div>
+ <div class="chatlist" id="chatlist"></div>
+ <div class="top" style="height:58px;justify-content:space-around"><button onclick="openPanel('contacts')">👥<small> Контакти</small></button><button onclick="openPanel('stars')">⭐<small> Зірки</small></button><button onclick="openPanel('calls')">📞<small> Дзвінки</small></button></div>
+</aside>
+<main class="main" id="main">
+ <div class="empty" id="empty"><b>Ласкаво просимо до TG Demo</b>Оберіть чат або створіть новий.<br><br><span class="demo">Демо-повідомлення — не справжній Telegram</span></div>
+ <div id="conversation" style="display:none;flex:1;min-height:0;flex-direction:column">
+  <div class="chathead"><button class="iconbtn mobileBack" onclick="back()">‹</button><div class="avatar small" id="headAvatar">A</div><div class="headinfo"><b id="headName">Чат</b><small id="headStatus">був(-ла) нещодавно</small></div><button class="iconbtn" onclick="openPanel('profile')">⋮</button></div>
+  <div class="messages" id="messages"></div>
+  <div class="composer"><button class="iconbtn" onclick="demoToast('Стікери та GIF у демоверсії')">😊</button><input id="messageInput" placeholder="Повідомлення" onkeydown="if(event.key==='Enter')sendMessage()"><button class="round" onclick="sendMessage()">➤</button></div>
+ </div>
+</main></div>
+<div class="panel" id="panel" onclick="if(event.target===this)closePanel()"><div class="sheet"><button class="close" onclick="closePanel()">×</button><div id="panelContent"></div></div></div>
+<script>
+const chats=[
+{id:1,name:'Олександр',user:'@oleksandr_demo',type:'Особисті',avatar:'О',color:'#327da8',status:'у мережі',messages:[['Привіт! Як справи?',false],['Все добре 🙂',true]]},
+{id:2,name:'UG TEAM',user:'@ug_team_demo',type:'Групи',avatar:'UG',color:'#7654a5',status:'12 учасників',messages:[['Вітаємо в групі!',false],['Дякую!',true]]},
+{id:3,name:'Новини міста',user:'@news_demo',type:'Канали',avatar:'📰',color:'#397d68',status:'канал',messages:[['Останні новини та оголошення.',false]]},
+{id:4,name:'Марія',user:'@maria_demo',type:'Особисті',avatar:'М',color:'#a45b78',status:'була нещодавно',messages:[['Ти тут?',false]]},
+{id:5,name:'Ігровий чат',user:'@game_demo',type:'Групи',avatar:'🎮',color:'#9a713b',status:'28 учасників',messages:[['Хто сьогодні грає?',false]]}
+];let current=null,tab='Усі',stars=250,toastTimer;
+function renderChats(){let q=document.getElementById('search').value.toLowerCase();document.getElementById('chatlist').innerHTML=chats.filter(c=>(tab==='Усі'||c.type===tab)&&(`${c.name} ${c.user}`).toLowerCase().includes(q)).map(c=>`<div class="chatrow ${current===c.id?'selected':''}" onclick="openChat(${c.id})"><div class="avatar" style="background:${c.color}">${c.avatar}</div><div class="chatmeta"><div class="nameLine"><span class="name">${c.name}</span><span class="time">21:20</span></div><div class="preview">${c.messages.at(-1)?.[0]||'Немає повідомлень'}</div></div></div>`).join('')}
+function setTab(t,b){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderChats()}
+function openChat(id){current=id;let c=chats.find(x=>x.id===id);document.getElementById('empty').style.display='none';document.getElementById('conversation').style.display='flex';document.getElementById('headAvatar').textContent=c.avatar;document.getElementById('headAvatar').style.background=c.color;document.getElementById('headName').textContent=c.name;document.getElementById('headStatus').textContent=c.status;renderMessages();renderChats();document.getElementById('app').classList.add('chat-open')}
+function renderMessages(){let c=chats.find(x=>x.id===current);document.getElementById('messages').innerHTML=c.messages.map(m=>`<div class="bubble ${m[1]?'mine':''}">${esc(m[0])}<time>21:20 ✓✓</time></div>`).join('');let el=document.getElementById('messages');el.scrollTop=el.scrollHeight}
+function sendMessage(){let input=document.getElementById('messageInput'),v=input.value.trim();if(!v||!current)return;chats.find(x=>x.id===current).messages.push([v,true]);input.value='';renderMessages();renderChats()}
+function back(){document.getElementById('app').classList.remove('chat-open')}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openPanel(type){let title='',body='';if(type==='profile'){title='Мій профіль';body=`<div class="avatar" style="width:76px;height:76px;margin:10px auto">Д</div><div class="field"><label>Ім’я</label><input id="pname" value="Давид"></div><div class="field"><label>Ім’я користувача</label><input id="puser" value="@davyd_demo"></div><div class="field"><label>Про себе</label><textarea id="pbio">Мій демо-профіль</textarea></div><button class="primary" onclick="demoToast('Профіль збережено в цій демоверсії')">Зберегти</button>`}
+if(type==='stars'){title='Telegram Stars ⭐';body=`<div class="stars">Баланс демо-зірок<br><strong>⭐ ${stars}</strong></div><p class="muted">Ці зірки існують лише в симуляторі й не мають грошової вартості.</p><button class="primary" onclick="stars+=100;openPanel('stars')">＋ Додати 100 зірок</button><p><button class="secondary" onclick="if(stars>=50){stars-=50;openPanel('stars')}else demoToast('Недостатньо зірок')">🎁 Демо-подарунок — 50 ⭐</button></p>`}
+if(type==='contacts'){title='Контакти';body=`${chats.filter(c=>c.type==='Особисті').map(c=>`<p>👤 ${c.name} <span class="muted">${c.user}</span></p>`).join('')}<button class="primary" onclick="newContact()">＋ Додати демо-контакт</button>`}
+if(type==='calls'){title='Дзвінки';body='<p>📞 Історія дзвінків</p><p class="muted">У симуляторі дзвінки не з’єднуються зі справжніми людьми.</p><button class="secondary" onclick="demoToast(\'Демо-дзвінок недоступний\')">Почати демо-дзвінок</button>'}
+if(type==='settings'){title='Налаштування';body='<div class="grid"><button class="tile" onclick="demoToast(\'Сповіщення ввімкнено\')"><span>🔔</span>Сповіщення</button><button class="tile" onclick="demoToast(\'Конфіденційність демо\')"><span>🔒</span>Приватність</button><button class="tile" onclick="demoToast(\'Оформлення\')"><span>🎨</span>Оформлення</button><button class="tile" onclick="demoToast(\'Мова: українська\')"><span>🌐</span>Мова</button></div><p class="muted">TG Demo — незалежний навчальний симулятор, не пов’язаний із Telegram.</p>'}
+if(type==='new'){title='Нове повідомлення';body='<div class="field"><label>Ім’я контакту</label><input id="newname" placeholder="Наприклад, Андрій"></div><button class="primary" onclick="createChat()">Створити чат</button>'}
+document.getElementById('panelContent').innerHTML=`<h2>${title}</h2>${body}`;document.getElementById('panel').classList.add('open')}
+function closePanel(){document.getElementById('panel').classList.remove('open')}
+function newContact(){openPanel('new')}
+function createChat(){let n=document.getElementById('newname').value.trim();if(!n)return;let id=Math.max(...chats.map(c=>c.id))+1;chats.unshift({id,name:n,user:'@demo_user',type:'Особисті',avatar:n[0].toUpperCase(),color:'#397da0',status:'був(-ла) нещодавно',messages:[['Чат створено. Напишіть перше повідомлення!',false]]});closePanel();renderChats();openChat(id)}
+function demoToast(t){let old=document.getElementById('toast');if(old)old.remove();let d=document.createElement('div');d.id='toast';d.textContent=t;d.style='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#263746;padding:12px 18px;border-radius:22px;z-index:9;box-shadow:0 4px 20px #0008';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+renderChats();
+</script></body></html>
